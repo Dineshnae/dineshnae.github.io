@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dinesh Natarajan: engineering tasks and graders for AI agents</title>
+<meta name="description" content="Dinesh Natarajan writes engineering tasks for AI agents and graders that check the physics: mechanical CAD, structures, FEA and CFD. Two open benchmarks: M6 Lab and AEROTRACE.">
+<link rel="canonical" href="https://dineshnae.github.io/">
+<meta property="og:type" content="profile"><meta property="og:url" content="https://dineshnae.github.io/">
+<meta property="og:title" content="Dinesh Natarajan: engineering tasks for AI agents">
+<meta property="og:description" content="Mechanical CAD, structures, FEA and CFD tasks with graders that check the physics. Two open benchmarks: M6 Lab and AEROTRACE.">
+<meta property="og:image" content="https://dineshnae.github.io/assets/social.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A swept wing close to the speed of sound, with the sentence: I write engineering tasks for AI agents, and graders that check the physics.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0f11">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="alternate" type="text/plain" href="llms.txt" title="Plain-text summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Dinesh Natarajan","url":"https://dineshnae.github.io/","email":"mailto:dineshnatarajan02@gmail.com","jobTitle":"Engineering task author for AI evaluation",
+"address":{"@type":"PostalAddress","addressLocality":"Bengaluru","addressCountry":"IN"},
+"alumniOf":[{"@type":"CollegeOrUniversity","name":"University of Salford"},{"@type":"CollegeOrUniversity","name":"Karunya Institute of Technology and Sciences"}],
+"knowsAbout":["AI agent evaluation","engineering benchmarks","deterministic graders","reference solutions","mechanical CAD","GD&T","finite element analysis","computational fluid dynamics","structural dynamics","fatigue and damage tolerance"],
+"sameAs":["https://github.com/Dineshnae","https://linkedin.com/in/dinesh-natarajan-baaa95206"],
+"subjectOf":[{"@type":"SoftwareSourceCode","name":"M6 Lab","codeRepository":"https://github.com/Dineshnae/m6-lab","url":"https://dineshnae.github.io/m6-lab/"},{"@type":"SoftwareSourceCode","name":"AEROTRACE","codeRepository":"https://github.com/Dineshnae/aerotrace-engineering-agent-evals"}]}
+</script>
+<style>
+/* Same family as the M6 Lab app: Archivo, petrol ground, the cyan of the sonic surface. White carries the text, petrol the two show pieces.
+   Colour has one meaning each: cyan or petrol is right, orange is wrong. In the pressure plot blue is the upper surface and grey the lower one. */
+@font-face{font-family:Archivo;src:url(assets/fonts/archivo-latin.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:light dark;
+  --page:light-dark(#fff,#0b1114);--ink:light-dark(#10191b,#eef4f4);--soft:light-dark(#4b5b60,#a6b6ba);--rule:light-dark(#d5dfe0,#2a373c);
+  --tint:light-dark(#edf4f4,#121c20);--field:light-dark(#fff,#0b1114);--edge:light-dark(#6f8589,#6b8088);--go:light-dark(#005f6d,#74d3de);--go-ink:light-dark(#fff,#08252a);
+  --bad:light-dark(#b4380a,#ff9c74);--bad-tint:light-dark(#fdebe2,#3b1f14);--upper:light-dark(#1f63d1,#7db0ff);--lower:light-dark(#4b5b60,#dfe8e8);
+  --side:max(20px,(100vw - 1240px)/2)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.55 Archivo,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,h3,p,figure,dl,dd,ul,ol,table,fieldset{margin:0;padding:0;border:0}
+h1,h2,.big{font-weight:640;font-stretch:112%;letter-spacing:-.022em;text-wrap:balance}
+h1{font-size:clamp(34px,4.05vw,56px);line-height:1.05}
+h2{font-size:min(7.5vw,max(30px,3.3vw),45px);line-height:1.07}
+h3{font-size:20px;font-weight:660;line-height:1.3;letter-spacing:-.006em;text-wrap:balance}
+p,li,dd,dt{text-wrap:pretty}
+a{color:var(--go);text-underline-offset:3px;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}
+img,svg{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--go);outline-offset:3px;border-radius:4px}
+.soft{color:var(--soft)}small,.small{font-size:15px;line-height:1.45}
+.band{padding:clamp(56px,7vw,104px) var(--side)}
+.deep{color-scheme:dark;background:#0d1f24;color:var(--ink)}
+.tinted{background:var(--tint)}
+.lead{font-size:clamp(18px,1.5vw,20px);line-height:1.5}
+.head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px clamp(28px,5vw,80px);align-items:start;margin-bottom:clamp(28px,3.4vw,48px)}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:9;background:var(--page);padding:10px 14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.go{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.button{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:99px;border:1.5px solid var(--go);font-weight:620;text-decoration:none;color:var(--go);transition:background .15s,color .15s}
+.button:hover{background:color-mix(in srgb,var(--go) 14%,transparent)}
+.button.first{background:var(--go);color:var(--go-ink)}.button.first:hover{background:color-mix(in srgb,var(--go) 86%,var(--ink))}
+
+/* navigation */
+.bar{color-scheme:dark;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px 28px;min-height:60px;padding:0 var(--side);background:#0a0f11;border-bottom:1px solid #ffffff17;color:#fff}
+.bar a{color:#c5d2d5;text-decoration:none;font-size:15.5px;padding:10px 0;flex:none}.bar a:hover{color:#fff;text-decoration:underline}
+.bar .name{color:#fff;font-weight:680;font-stretch:114%;font-size:18px;letter-spacing:-.01em;margin-right:auto}
+.bar ul{display:flex;gap:26px;list-style:none;overflow-x:auto;scrollbar-width:none;margin:-10px -6px;padding:10px 6px}.bar li a:focus-visible{outline-offset:0}.bar li{flex:none}
+
+/* first screen */
+.hero{color-scheme:dark;background:radial-gradient(58% 74% at 73% 33%,#1f4c56,#10282f 46%,#0a0f1100 84%),#0a0f11;color:#f0f5f5}
+.stage{position:relative;overflow:clip;min-height:min(calc(100svh - 236px),690px,50vw);padding:clamp(36px,5.2vw,84px) var(--side) clamp(36px,4vw,60px);display:grid;align-items:center}
+.say{position:relative;z-index:1;width:min(100%,590px);display:grid;gap:24px}
+.wing{--w:clamp(1080px,108vw,1560px);position:absolute;z-index:0;top:10px;left:calc(var(--side) + 625px - .435*var(--w));width:var(--w);aspect-ratio:16/9;pointer-events:none}
+.wing img,.wing svg{position:absolute;inset:0;width:100%;height:100%}
+.wing text{fill:#e6f1f2;font-size:17px;font-weight:520}.wing path{fill:none;stroke:#e6f1f2;stroke-width:1.2;opacity:.75}.wing .under{stroke:#0a1a1f;stroke-width:4}
+.credit{position:absolute;z-index:1;left:calc(var(--side) + max(620px,(100vw - 2*var(--side))*.5155));right:var(--side);bottom:18px;max-width:336px;font-size:14.5px;line-height:1.45;color:#a9bbbf}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 clamp(20px,2.6vw,40px);padding:0 var(--side);background:#0a0f11}
+.facts div{border-top:1px solid #ffffff2b;padding:20px 0 28px;display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px}
+.facts dd{font-size:clamp(32px,3.1vw,42px);line-height:1.05;font-weight:620;font-stretch:112%;letter-spacing:-.02em}.facts dd span{font-size:.56em;font-weight:560;color:#a9bbbf;letter-spacing:0}
+.facts dt{font-size:15.5px;line-height:1.42;color:#c5d2d5}
+
+/* the live grader */
+.bench{border-radius:18px;background:var(--tint);overflow:clip}
+.who{display:flex;flex-wrap:wrap;gap:8px;padding:20px 24px 0}
+.who button,.stations button{font:inherit;font-size:15.5px;font-weight:580;min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer}
+.who button:hover,.stations button:hover{border-color:var(--go)}
+.who button[aria-pressed=true],.stations button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--page)}
+#story{padding:14px 24px 20px;max-width:80ch}
+.sheet{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(300px,1fr)}
+.cases{padding:4px 24px 24px}
+.case{display:grid;grid-template-columns:78px minmax(150px,1fr) 138px 138px;gap:8px 18px;align-items:center;border-top:1px solid var(--rule);padding:8px 0}
+.case.top{border:0;padding:0 0 8px;font-size:15px;color:var(--soft);align-items:end}
+.case b{font-weight:640;white-space:nowrap}.case b span{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.case svg{width:100%;height:98px;overflow:visible}
+.value{position:relative;display:block}.value i{position:absolute;right:12px;top:0;line-height:46px;font-style:normal;font-size:14.5px;color:var(--soft);pointer-events:none}
+.bench input,.bench select{font:inherit;font-variant-numeric:tabular-nums;min-height:46px;width:100%;border:1.5px solid var(--edge);border-radius:9px;background:var(--field);color:var(--ink);padding:0 10px 0 12px}
+.bench .value input{padding-right:46px}
+.bench .off{border-color:var(--bad);background:var(--bad-tint);box-shadow:inset 0 0 0 .5px var(--bad)}
+.picks{display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:14px;border-top:1px solid var(--rule);padding-top:16px}.picks label{font-size:15px;color:var(--soft);display:grid;gap:5px}
+.verdict{background:color-mix(in srgb,var(--go) 9%,var(--tint));padding:22px 24px 24px}.verdict .big{font-size:30px;line-height:1.1;margin-bottom:6px}
+.verdict.no .big{color:var(--bad)}.verdict.yes .big{color:var(--go)}
+.verdict ol{list-style:none;margin:16px 0 0;display:grid}
+.verdict li{display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:7px 0;border-top:1px solid var(--rule);line-height:1.35;font-size:16px}
+.verdict li svg{width:18px;height:18px;margin-top:2px;stroke:var(--go);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.verdict li.no{color:var(--bad);font-weight:620}.verdict li.no svg{stroke:var(--bad)}.verdict li span{color:var(--soft);font-weight:400;font-size:15px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(24px,3.6vw,56px);margin-top:clamp(28px,3vw,40px)}.three h3{margin-bottom:6px}
+.after{margin-top:28px}
+
+/* the wing */
+.pair{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px clamp(28px,4vw,64px);align-items:start}
+.plot svg{width:100%;height:auto;overflow:visible;touch-action:pan-y}.plot text{fill:var(--soft);font-size:14px}.plot .name{fill:var(--ink);font-weight:600}
+.stations{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}.stations button{padding:0 13px;min-width:52px}
+#read{min-height:1.5em}
+.stat{display:grid;gap:4px}.stat .big{font-size:clamp(48px,5vw,68px);line-height:1}
+.stack{display:grid;gap:22px}
+.tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px clamp(28px,4vw,64px);margin-top:clamp(40px,5vw,68px)}
+.task{border-top:2px solid var(--go);padding-top:18px;display:grid;gap:10px;align-content:start}
+code{font:15px/1.4 ui-monospace,'Cascadia Mono',Consolas,monospace;color:var(--soft);overflow-wrap:anywhere}
+.models{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin-top:4px}
+.models li{display:flex;gap:9px;align-items:center;border-top:1px solid var(--rule);padding:8px 0;font-size:16px}
+.models svg{width:17px;height:17px;flex:none;fill:none;stroke:var(--go);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.models .no svg{stroke:var(--bad)}.models .no{color:var(--soft)}
+.slip{margin-top:clamp(40px,5vw,64px);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px clamp(28px,4vw,64px);align-items:center;background:#ffffff0c;border-radius:18px;padding:clamp(22px,3vw,40px)}
+.slip h3{font-size:24px;font-stretch:108%}.slip div{display:grid;gap:12px}
+.bars{display:grid;gap:10px}.bars div{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;font-size:15px}
+.bars i{display:block;position:relative;height:30px;background:#ffffff14;border-right:2px solid var(--go)}.bars i::before{content:'';position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--bad)}.bars i b{position:absolute;left:10px;top:0;line-height:30px;font-style:normal;color:#2b1207;font-weight:660}
+
+/* what a task contains */
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px clamp(24px,3.6vw,56px)}
+.parts div{border-top:2px solid var(--ink);padding-top:14px;display:grid;gap:6px;align-content:start}
+.parts dt{font-size:20px;font-weight:660}
+.try{margin-top:clamp(36px,4vw,56px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:20px clamp(24px,3.6vw,56px);align-items:center}.try h3{margin-bottom:6px}
+.try pre{color-scheme:dark;margin:0;background:#0d1f24;border-radius:14px;padding:20px 22px;overflow-x:auto}.try pre:focus-visible{outline-offset:-6px}.try code{color:#dcebec;font-size:15px;line-height:1.65;overflow-wrap:normal;white-space:pre}
+.nb{white-space:nowrap}
+
+/* experience */
+.jobs{display:grid}
+.job{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:4px clamp(24px,4vw,64px);border-top:1px solid var(--rule);padding:22px 0}
+.job time,.job .when{color:var(--soft)}.job ul{padding-left:19px;margin-top:8px;display:grid;gap:5px;max-width:78ch}.job li::marker{color:var(--go)}
+
+/* engineering */
+.yield{display:grid;gap:14px;background:var(--tint);border-radius:18px;padding:clamp(18px,2.4vw,30px)}.yield figcaption{font-size:16px;margin-bottom:4px}
+.yield div{display:grid;gap:5px;font-size:16px}.yield span{font-weight:620}.yield em{font-style:normal;color:var(--soft);font-size:15px}
+.yield i{display:block;position:relative;height:38px;background:color-mix(in srgb,var(--ink) 9%,transparent);border-right:3px solid var(--ink)}.yield i::before{content:'';position:absolute;inset:0 auto 0 0;width:var(--w);background:color-mix(in srgb,var(--ink) 64%,var(--tint))}.yield .won i::before{background:var(--go)}
+.yield b{position:absolute;left:12px;top:0;line-height:38px;font-style:normal;font-weight:640;color:var(--page)}
+.list h3+p,.stack h3+p{margin-top:4px}.list p.small,.stack p.small{margin-top:3px}
+.list{list-style:none;padding:0}.list li{border-top:1px solid var(--rule);padding:16px 0}.list li:last-child{border-bottom:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px clamp(20px,3vw,44px)}.cols h3{margin-bottom:6px}.cols ul{list-style:none;padding:0;display:grid;gap:7px}
+
+.contact{background:radial-gradient(70% 130% at 86% 0,#1f4c56,#10282f 50%,#0a0f1100 90%),#0a0f11}
+.contact .mail{font-size:clamp(20px,3.1vw,42px);font-weight:600;font-stretch:108%;letter-spacing:-.015em;overflow-wrap:anywhere}
+footer{color-scheme:dark;background:#0a0f11;color:#a9bbbf;padding:20px var(--side) 34px;font-size:15px}footer a{color:#c5d2d5}
+
+@media(max-width:1279px){.credit{max-width:290px}}
+@media(max-width:1239px){.wing .far{display:none}.credit{max-width:245px}}
+@media(min-width:1081px){.list li:first-child{border-top:0;padding-top:0}}
+@media(max-width:1080px){.pair:has(.plot)>.stack{display:contents}.pair:has(.plot) .stat{order:1}.pair:has(.plot) .go{order:2}
+  .sheet{grid-template-columns:1fr}.head,.pair,.try{grid-template-columns:1fr}.verdict ol{grid-template-columns:1fr 1fr;column-gap:28px}.cols{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){
+  .stage{min-height:0;display:block;padding-bottom:0}.say{width:auto;max-width:640px}.wing svg{display:none}.wing{position:relative;top:0;left:auto;width:min(212%,1240px);margin:6px 0 0 calc(min(212%,1240px)*-.434 + max(0px,(100% - 585px)*.55))}.credit{position:relative;left:auto;right:auto;bottom:auto;max-width:none;padding:12px 0 20px;margin:0 calc(var(--side)*-1);padding-left:var(--side);background:#0a0f11}
+  .facts,.three,.parts{grid-template-columns:1fr 1fr}.slip,.tasks{grid-template-columns:1fr}
+  html{scroll-padding-top:104px}.bar{flex-wrap:wrap;padding-top:8px}.bar ul{width:calc(100% + 2*var(--side));order:3;margin:-10px calc(var(--side)*-1) -6px;padding:10px var(--side)}.bar .name{margin-right:auto}}
+@media(min-width:621px) and (max-width:900px){.three>:last-child{grid-column:1/-1}}
+@media(max-width:620px){#read{min-height:2.9em}
+  body{font-size:16.5px}.who{display:grid;grid-template-columns:1fr 1fr}.who button{padding:4px;font-size:15px}.stations{gap:5px}.stations button{flex:1 1 40px;min-width:0;padding:0}
+  .three,.parts,.cols,.job,.verdict ol{grid-template-columns:1fr}.facts{gap:0 20px}.models{grid-template-columns:1fr}
+  .who,#story,.cases,.verdict{padding-left:16px;padding-right:16px}
+  .case{grid-template-columns:1fr 1fr;gap:8px 12px}.case.top{display:none}.case b{display:flex;gap:10px;align-items:baseline;grid-column:1/-1}.case b span{display:inline}.case>div{grid-column:1/-1}.case svg{height:84px;max-width:300px}
+  .value::before{content:attr(data-l);display:block;font-size:14.5px;color:var(--soft);margin-bottom:3px}.value i{top:auto;bottom:0}
+  .picks{grid-template-columns:1fr 1fr}.picks label:last-child{grid-column:1/-1}.bars div{grid-template-columns:98px 1fr}.button{padding:0 17px}}
+@media(max-width:340px){#read{min-height:4.35em}}
+@media(max-height:500px){.bar{position:static}}
+@media print{.bar ul,.wing,.credit,.who,.stations,.skip,#read{display:none}.hero,.deep,.contact,.facts,footer{background:none!important;color:#000;color-scheme:light}body{font-size:11pt}.band{padding:14pt 0}.stage{min-height:0;padding:0}.facts dt,.facts dd span{color:#333}.job,.parts div,.task,.list li{break-inside:avoid}a{color:#000}
+  .button.first,.try pre,.bars i,.bars i::before,.yield i,.yield i::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}.facts,footer{padding-left:0;padding-right:0}.go,.stat,.yield,.slip,.try,.plot,.verdict{break-inside:avoid}footer a{color:#000}#cp circle{fill:#fff}.bars i b{color:#fff}.bar{position:static;min-height:0;padding:0 0 12pt;background:none;border:0}.bar .name{color:#000}h2,h3{break-after:avoid}}
+/* browsers without light-dark(): the light page with its dark parts */
+@supports not (color:light-dark(#000,#fff)){
+  :root{color-scheme:light;--page:#fff;--ink:#10191b;--soft:#4b5b60;--rule:#d5dfe0;--tint:#edf4f4;--field:#fff;--edge:#6f8589;--go:#005f6d;--go-ink:#fff;--bad:#b4380a;--bad-tint:#fdebe2;--upper:#1f63d1;--lower:#4b5b60}
+  .hero,.deep,.bar,.try pre,footer{--page:#0b1114;--ink:#eef4f4;--soft:#a6b6ba;--rule:#2a373c;--tint:#121c20;--field:#0b1114;--edge:#6b8088;--go:#74d3de;--go-ink:#08252a;--bad:#ff9c74;--bad-tint:#3b1f14;--upper:#7db0ff;--lower:#dfe8e8}
+  .yield i{background:#d9e0e0}.yield i::before{background:#606869}.verdict{background:#d8e7e8}.button.first:hover{background:var(--go)}   /* nor color-mix() */
+}
+</style>
+<noscript><style>.who,.verdict,.plot,#h-st,#h-st+p{display:none}.sheet,.pair:has(.plot){grid-template-columns:1fr}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<nav class="bar" aria-label="Main">
+  <a class="name" href="#top">Dinesh Natarajan</a>
+  <ul>
+    <li><a href="#aerotrace">AEROTRACE</a></li><li><a href="#m6">M6 Lab</a></li><li><a href="#task">What you get</a></li><li><a href="#experience">Experience</a></li><li><a href="#engineering">Engineering</a></li><li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main id="main">
+<header class="hero" id="top">
+  <div class="stage">
+    <div class="say">
+      <h1>I write engineering tasks for AI agents, and graders that check the physics.</h1>
+      <p class="lead">Mechanical CAD, structures, FEA and CFD, for evaluation and reinforcement learning. Each task comes with a reference solution, a Docker environment and a Python grader. Then I look for ways to pass it without doing the engineering. I close them, and name the ones that stay open.</p>
+      <p class="go"><a class="button first" href="#aerotrace">Try a grader</a><a class="button" href="mailto:dineshnatarajan02@gmail.com">Email me</a><a class="button" href="Dinesh_Natarajan_CV.pdf">CV (PDF)</a><a class="button" href="https://github.com/Dineshnae" rel="me">GitHub</a></p>
+      <p class="small soft">Aerospace engineer (MSc, University of Salford), based in Bengaluru, India. Available 20 or more hours a week, with at least 4 hours of daily overlap with US Pacific time.</p>
+    </div>
+    <div class="wing">
+      <img src="assets/wing-1400.webp" srcset="assets/wing-1400.webp 1400w, assets/wing-2400.webp 2400w" sizes="(max-width: 900px) 212vw, 108vw" width="1600" height="900" alt="ONERA M6 wing at Mach 0.84. From the simulation: a clear shell where the air is faster than sound, and the vortex leaving the wing tip. The pressure colours and the shock line on the wing come from a neural model trained on such simulations" fetchpriority="high">
+      <svg viewBox="0 0 1600 900" aria-hidden="true"><path class="under" d="M893 442 945 330"/><path d="M880 470 945 330"/><text x="850" y="494">Shock</text><g class="far"><path d="M1202 122 1136 178M1256 634 1204 606"/><text x="1208" y="122">Air faster than sound</text><text x="1262" y="641">Tip vortex</text></g></svg>
+    </div>
+    <p class="credit">ONERA M6 wing at Mach 0.84. Shell and vortex: simulation. Colours: a neural model trained on such simulations. <a href="https://dineshnae.github.io/m6-lab/">Rotate it in 3D</a></p>
+  </div>
+  <dl class="facts">
+    <div><dt>expert tasks accepted in the Handshake AI Fellowship since September 2026, after multi-stage review</dt><dd>7</dd></div>
+    <div><dt>graded trials in my two open benchmarks: 168 of two OpenAI models, 8 of four Anthropic models</dt><dd>176</dd></div>
+    <div><dt>planted errors of nine kinds caught by the AEROTRACE grader</dt><dd>183 <span>of 183</span></dd></div>
+    <div><dt>kinds of wrong answers and shortcuts stopped in M6 Lab; the other four are listed with the reason</dt><dd>38 <span>of 42</span></dd></div>
+  </dl>
+</header>
+
+<section class="band" id="aerotrace" aria-labelledby="h-aero">
+  <div class="head">
+    <h2 id="h-aero">The decision was right.<br>One sign was wrong.</h2>
+    <div class="stack">
+      <p class="lead">AEROTRACE gives an AI agent a set of engineering documents and asks for a structural review: find the released geometry, compute every load case, then decide PASS, FAIL or HOLD. HOLD is right when the evidence is incomplete or contradictory, or when the beam formula does not apply.</p>
+      <p>In 168 graded trials on 6 November 2026, two OpenAI models got every decision right. Grading the whole answer still found two wrong numbers. This is the first. Change any value below, and the <a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/site/dist/grade-browser.js">published grader</a> scores it again in your browser.</p>
+    </div>
+  </div>
+  <div class="bench" id="bench">
+    <div class="who" role="group" aria-label="Whose answer">
+      <button type="button" data-who="model" aria-pressed="true">What the model sent</button><button type="button" data-who="reference" aria-pressed="false">Reference answer</button><button type="button" data-who="newest" aria-pressed="false">Newest revision wins</button><button type="button" data-who="hold" aria-pressed="false">Always HOLD</button>
+    </div>
+    <p id="story">gpt-6-luna, case AT-012, second of three runs. The third load is −180 N. The model typed 180 into its calculator, so its beam bends the wrong way. Its other numbers passed and are shown as in the reference.</p>
+    <div class="sheet">
+      <div class="cases" id="cases"><noscript><p>The live grader needs JavaScript. The recorded answer gave a tip deflection of +0.45 mm in load case 3; the reference is −0.45 mm. Seven of eight gates passed, so the answer was not accepted.</p></noscript></div>
+      <div class="verdict" id="verdict"></div><p class="sr" role="status" id="say"></p>
+    </div>
+  </div>
+  <div class="three">
+    <div><h3>The case</h3><p>A cantilever of 90 × 40 × 6 mm, Young’s modulus 70 GPa, allowable stress 180 MPa, tip deflection at most 1.2 mm, stress concentration factor 1.35. The documents also include a superseded geometry and a newer draft.</p></div>
+    <div><h3>The second wrong number</h3><p>In case AT-017 the same model left out the lever arm and reported 1,237.5 MPa where 49.5 is right, 25 times the right value. Its decision, HOLD, was right again: the beam is too short for the formula.</p></div>
+    <div><h3>The benchmark</h3><p>28 synthetic cases, two for each of 14 traps. <span class="nb">gpt-6.1-sol</span> passed 84 of 84 trials, <span class="nb">gpt-6-luna</span> 82 of 84, with no false approval. Scores this close to the ceiling rank no models, and all cases are public.</p></div>
+  </div>
+  <p class="go after"><a class="button first" href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals">Code and results</a><a class="button" href="https://aerotrace-engineering-agent-evals.dn2066671.chatgpt.site">Open AEROTRACE</a><span class="small soft">Independent project, 2026.</span></p>
+</section>
+
+<section class="band deep" id="m6" aria-labelledby="h-m6">
+  <div class="head">
+    <h2 id="h-m6">Can an agent tell whether a simulation can be trusted?</h2>
+    <div class="stack">
+      <p class="lead">M6 Lab simulates a wing close to the speed of sound in 85 runs on five grids. It checks the results against a second solver and 30 published wind-tunnel tests (<span class="nb">AGARD AR-138</span>, 1979). Its two graded tasks for AI agents use a new wing that was made for them.</p>
+      <p>Accuracy limits were fixed before the runs. Of the eight with a verdict, three were met and five missed. All are published. <a href="https://github.com/Dineshnae/m6-lab#how-it-was-made">How it was made</a></p>
+    </div>
+  </div>
+  <div class="pair">
+    <figure class="plot">
+      <h3>Pressure around the wing: simulation (lines) and wind tunnel (points)</h3>
+      <p class="small soft" id="read">Point at or tap the plot to read values.</p>
+      <div id="cp" role="img" aria-label="Pressure coefficient over the chord at 65 percent of the half span, lines for the simulation and points for the wind tunnel. The main shock stands at the same place. The weaker shock at a fifth of the chord comes slightly later in the simulation."></div>
+      <p class="small soft">Points: wind-tunnel test 2308, <span class="nb">AGARD AR-138</span> (Schmitt and Charpin, 1979). Lines: the simulation of this test.</p>
+    </figure>
+    <div class="stack">
+      <div class="stat"><span class="big">0.064</span><p>RMS error in surface pressure coefficient in the standard test (Mach 0.84, 3.06°), over 271 points. NASA’s codes reach 0.063 to 0.065 on their finest grids. The limit set beforehand was 0.060: missed. At 5 and 6 degrees angle of attack the simulation fails; the report shows where.</p></div>
+      <div>
+        <h3 id="h-st">Section of the wing</h3>
+        <p class="small soft" style="margin:2px 0 10px">In percent of the half span, from the root to the tip</p>
+        <div class="stations" id="stations" role="group" aria-labelledby="h-st"></div>
+        <div id="plan" aria-hidden="true"></div>
+        <p id="here" aria-live="polite">At 65% of the half span the error is 0.045. The worst section is at 90%, with 0.089, mostly from two suspect tunnel readings.</p>
+      </div>
+      <p class="go"><a class="button first" href="https://dineshnae.github.io/m6-lab/">Open M6 Lab</a><a class="button" href="https://github.com/Dineshnae/m6-lab">Code and tasks</a></p>
+    </div>
+  </div>
+  <div class="tasks">
+    <article class="task">
+      <h3>Run the simulation</h3><code>transonic-wing-cfd</code>
+      <p>Run OpenFOAM on three given grids of a wing with no published results. Report surface pressure and friction, the loads and an honest numerical uncertainty. 4&nbsp;hours, 4&nbsp;CPUs, no&nbsp;network.</p>
+      <ul class="models" data-models="Claude Opus 5.6:1,Claude Sonnet 5.6:1,Claude Fable 5.2:0,Claude Haiku 5.5:0"><li>Solved by Claude Opus 5.6 and Claude Sonnet 5.6, not by Claude Fable 5.2 and Claude Haiku 5.5.</li></ul>
+    </article>
+    <article class="task">
+      <h3>Judge the simulation</h3><code>cfd-result-audit</code>
+      <p>Check nine finished analyses made from real solver output. Which can be used, what is wrong with the others, and what are the right values? 45&nbsp;minutes, 2&nbsp;CPUs, no&nbsp;network.</p>
+      <ul class="models" data-models="Claude Opus 5.6:1,Claude Sonnet 5.6:1,Claude Fable 5.2:1,Claude Haiku 5.5:1"><li>Solved by all four Claude models.</li></ul>
+    </article>
+  </div>
+  <p class="small soft after">One trial per model and task on 24 December 2026: single observations, not success rates. With its first limits no model solved the wing task. Two models had made a choice that the brief covers and that had not been tested. New runs with this choice gave new limits by the same rule, and the same trials were graded again: these two had to pass then, so it is no independent test of them. Claude Opus 5.6 and Claude Fable 5.2 also built the tasks. Opus 5.6, and not yet a person, confirmed from the commands that the solver really ran in the two solved wing trials, one of them its own. Briefs, graders and a practice set are public; the real inputs, the hidden references and the submissions are not.</p>
+  <div class="slip">
+    <div>
+      <h3>It had the right friction and gave it up</h3>
+      <p>Claude Haiku 5.5 worked out the wall friction itself and got about twice the solver’s number on the coarsest grid. Then it saw two outputs of the solver agree with each other, and took the solver’s number. Both outputs use the same formula, so their agreement proved nothing.</p>
+      <p>Lift, total drag, pressure and shocks were inside every limit. The friction part of the drag was a quarter too low on the finest grid, and the grader checks that part separately.</p>
+    </div>
+    <figure>
+      <p class="small" style="margin-bottom:12px">Friction drag that the solver writes, in percent of the friction in the first cell at the wall. From the project’s own runs on the three grids, not from this trial.</p>
+      <div class="bars"><div><span>46,000 cells</span><i style="--w:46.9%"><b>47%</b></i></div><div><span>156,000 cells</span><i style="--w:62.3%"><b>62%</b></i></div><div><span>369,000 cells</span><i style="--w:71.7%"><b>72%</b></i></div></div>
+    </figure>
+  </div>
+</section>
+
+<section class="band" id="task" aria-labelledby="h-task">
+  <div class="head">
+    <h2 id="h-task">What a finished task contains</h2>
+    <div class="stack">
+      <p class="lead">Tasks for clients, all CAD tasks among them, are confidential and not shown. These examples come from my open projects AEROTRACE and M6 Lab.</p>
+      <p>Formats: Harbor and <span class="nb">Terminal-Bench</span> style tasks, pytest graders, rubrics, written reviews. Evaluators get the private reference solutions of M6 Lab on request. <a href="https://github.com/Dineshnae/m6-lab#how-it-was-made">How M6 Lab was made</a></p>
+    </div>
+  </div>
+  <dl class="parts">
+    <div><dt>Problem statement</dt><dd>Reads like a work order from an engineering office: inputs, units, limits, output files and what is graded.</dd><dd><a href="https://github.com/Dineshnae/m6-lab/blob/main/bench/tasks/cfd-result-audit/instruction.md">Example: brief of an audit</a></dd></div>
+    <div><dt>Reference solution</dt><dd>Checked against something independent: a measurement, a second solver or a closed-form solution. It must score 1.0 on its own grader.</dd><dd><a href="https://github.com/Dineshnae/m6-lab/blob/main/report/VALIDATION_REPORT.md">Example: validation report of the solver</a></dd></div>
+    <div><dt>Environment</dt><dd>A Docker image with pinned versions and fixed limits for time, CPUs and network.</dd><dd><a href="https://github.com/Dineshnae/m6-lab/blob/main/bench/images/agent/Dockerfile">Example: solver image</a></dd></div>
+    <div><dt>Grader</dt><dd>Deterministic Python that recomputes the result from the files the agent leaves. It judges the result, not the method, and is tried against several right answers.</dd><dd><a href="https://github.com/Dineshnae/m6-lab/blob/main/bench/tasks/transonic-wing-cfd/tests/grade.py">Example: grader of the wing task</a></dd></div>
+    <div><dt>Reward-hacking tests</dt><dd>Wrong, lazy and dishonest answers with their scores, and also those that still pass, with the reason.</dd><dd><a href="https://github.com/Dineshnae/m6-lab/blob/main/bench/tasks/transonic-wing-cfd/README.md">Example: card of the wing task</a></dd></div>
+    <div><dt>Trial report</dt><dd>What current models scored, where they failed, and what the numbers do not show.</dd><dd><a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/docs/LIVE_RESULTS.md">Example: study of 168 trials</a></dd></div>
+  </dl>
+  <div class="try">
+    <div><h3>Run a grader in a minute</h3><p>The audit task has a practice set of the same form, made from invented flow fields. In a Python 3.12 virtual environment these commands submit its published answers and print the reward, 1.0. Then swap in the answers of your own agent. The analyses of the real task stay private.</p></div>
+    <pre tabindex="0" role="group" aria-label="Commands"><code>git clone --depth 1 https://github.com/Dineshnae/m6-lab
+cd m6-lab/bench/tasks/cfd-result-audit
+python3 -m venv .venv && . .venv/bin/activate
+pip install numpy scipy
+mkdir -p /tmp/out && bash practice/solve.sh /tmp/out
+M6_SUBMISSION=/tmp/out M6_HIDDEN=practice \
+  M6_LOGS=/tmp/logs bash tests/test.sh</code></pre>
+  </div>
+</section>
+
+<section class="band tinted" id="experience" aria-labelledby="h-exp">
+  <div class="head"><h2 id="h-exp">Experience</h2></div>
+  <div class="jobs">
+    <article class="job"><p class="when">Nov 2026 to present</p><div><h3>Engineering Expert (contract), Turing</h3><ul>
+      <li>Develop physics-based CFD and FEA tasks with validated reference solutions and automated Python graders for AI training and model evaluation.</li>
+      <li>Evaluate AI-generated engineering solutions for accuracy, physical consistency and numerical convergence.</li></ul></div></article>
+    <article class="job"><p class="when">Sep 2026 to present<br>Remote</p><div><h3>AI Trainer, Mechanical and Aerospace Engineering Expert (contract), Handshake AI Fellowship</h3><ul>
+      <li>Seven expert tasks accepted after multi-stage review, in mechanical CAD, structures and the analysis of test data.</li>
+      <li>Built graders that measure the geometry or the physics itself, not how an answer looks.</li>
+      <li>Searched for ways to pass without doing the engineering and closed the ones found before submission.</li></ul></div></article>
+    <article class="job"><p class="when">Sep to Nov 2026<br>Remote</p><div><h3>Aerospace Engineering Expert, AI Training (contract), Innodata Inc., via Upwork</h3><ul>
+      <li>Rated aerospace question, solution and answer sets for technical accuracy and completeness, including problems built on engineering drawings, with a written justification for every rating.</li></ul></div></article>
+    <article class="job"><p class="when">Jun to Sep 2026<br>Remote</p><div><h3>Reinforcement Learning Task Author, Engineering Simulation (contract), Alignerr (Labelbox)</h3><ul>
+      <li>Wrote CFD tasks in OpenFOAM and structural-dynamics tasks in OpenSeesPy, each with a verified reference solution that earns full marks on its own grader.</li>
+      <li>Built deterministic Python graders that reject poor meshes, diverged runs and physically invalid results.</li>
+      <li>Calibrated the difficulty against repeated runs of AI agents and closed shortcuts to the answer.</li></ul></div></article>
+    <article class="job"><p class="when">May 2023 to Sep 2025<br>Manchester, United Kingdom</p><div><h3>Procurement and Inventory Operations Supervisor, Tops</h3><ul>
+      <li>Led a 21-member operations team running procurement, stock replenishment and inventory control.</li></ul></div></article>
+    <article class="job"><p class="when">Oct 2020 to Apr 2021<br>Bangarpet, India</p><div><h3>Product Design Engineer (intern), Black Space Research and Development</h3><ul>
+      <li>Built the shell-element model of a truck rear underrun guard in Altair HyperMesh and solved three regulatory load cases with contact in Abaqus/Standard.</li>
+      <li>Found the governing load case, 234.6 MPa against 230 MPa yield at the mounting flange, and recommended stronger material grades.</li></ul></div></article>
+  </div>
+</section>
+
+<section class="band" id="engineering" aria-labelledby="h-eng">
+  <div class="head"><h2 id="h-eng">Engineering projects</h2><p class="lead">Design, structures and flight dynamics from my degrees and my own projects.</p></div>
+  <div class="pair">
+    <div class="stack">
+      <div><h3><a href="https://github.com/Dineshnae/engine-bracket-fea-ansys">Aircraft engine bracket</a></h3><p>MSc dissertation, extended on my own in 2026: two concepts in SAE 4130 for the loads of the GE bracket challenge, three static load cases and a modal analysis. Topology optimisation then took 22% off the mass at a factor of safety of 1.73. Then a GD&amp;T scheme to ASME Y14.5-2018 and a tolerance stack-up for the height of the pin bore. The mating part allows ±0.30 mm: the statistical sum (RSS) of ±0.206 mm fits, the worst case of ±0.35 mm does not.</p><p class="small soft">PTC Creo, ANSYS Mechanical, CATIA V5, Siemens Teamcenter</p></div>
+      <figure class="yield">
+        <figcaption>Peak stress in the worst load case. The full width is the yield strength, 460 MPa.</figcaption>
+        <div><span>Concept 1</span><i style="--w:79.4%"><b>365 MPa</b></i></div>
+        <div><span>Concept 2</span><i style="--w:34.4%"><b>158 MPa</b></i></div>
+        <div class="won"><span>Concept 2, optimised</span><i style="--w:57.8%"><b>266 MPa</b></i><em>safety 1.73, 2.54 kg instead of 3.26 kg</em></div>
+      </figure>
+    </div>
+    <ul class="list">
+      <li><h3><a href="https://github.com/Dineshnae/twin-boom-uav-design">Twin-boom surveillance UAV</a></h3><p>From requirements to a 3D-printed model in a three-person MSc team. I led the airfoil analysis, the integration, the report and the printing. The design has a span of 2.2 m and a take-off weight of 2.8 kg; the brief asked for less than 5 kg.</p><p class="small soft">SolidWorks, XFLR5, CATIA V5</p></li>
+      <li><h3><a href="https://github.com/Dineshnae/aircraft-flight-dynamics-cessna172">Cessna 172 flight dynamics</a></h3><p>Longitudinal state-space model. The short period comes out at 5.60 rad/s with a damping ratio of 0.58 and meets the short-period criteria of <span class="nb">MIL-F-8785C</span>.</p><p class="small soft">MATLAB, Simulink</p></li>
+      <li><h3><a href="https://github.com/Dineshnae/reconloop">ReconLoop</a></h3><p>Matches payments, invoices and bank records. On 20 held-out synthetic batches its rules made no wrong link and left unclear cases to a person. A model may only break ties; that part has been tested with a mock, not graded. 83 tests. <a href="https://huggingface.co/spaces/dn2066/reconloop">Live demo</a></p><p class="small soft">Python, Gradio, GitHub Actions</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band tinted" id="skills" aria-labelledby="h-skills">
+  <h2 class="sr" id="h-skills">Tools and education</h2>
+  <div class="cols">
+    <div><h3>Design and CAD</h3><p>PTC Creo, CATIA V5, SolidWorks, CadQuery and OpenCascade, GD&amp;T to ASME Y14.5, tolerance stack-up, Siemens Teamcenter</p></div>
+    <div><h3>Analysis</h3><p>Finite element analysis (FEA): ANSYS Mechanical, Abaqus/Standard, Altair HyperMesh, OpenSeesPy. Fluid dynamics (CFD): OpenFOAM, XFLR5, AeroSandbox. Also MATLAB and Simulink, fatigue and damage tolerance</p></div>
+    <div><h3>Software</h3><p>Python (NumPy, SciPy, pandas, scikit-learn, pytest), Linux, Docker, Git, GitHub Actions, Harbor task format; AI coding agents in my own projects</p></div>
+    <div><h3>Education</h3><ul><li>MSc Aerospace Engineering, University of Salford, United Kingdom, 2023</li><li>BTech Aerospace Engineering, Karunya Institute of Technology and Sciences, Coimbatore, 2021</li></ul></div>
+  </div>
+  <p class="after small">Certificates: HAI Rubrics Academy (Handshake AI, 2026); Machine Learning Specialization (DeepLearning.AI and Stanford Online, 2026); <a href="https://github.com/Dineshnae/Dineshnae/blob/main/Airbus_supply_chain_specialist.pdf">Airbus Supply Chain Specialist</a> (Airbus Beyond on Coursera, 2026); <a href="https://github.com/Dineshnae/Dineshnae/blob/main/cadd_product_design_diploma.pdf">Master Diploma in Product Design</a> (CADD Centre, 2022).</p>
+</section>
+
+<section class="band deep contact" id="contact" aria-labelledby="h-con">
+  <div class="stack">
+    <h2 id="h-con">Open to contract and full-time work</h2>
+    <p class="lead" style="max-width:62ch">AI evaluation, engineering simulation and CAD, remote or in Bengaluru. For tasks, tell me the field, the format and how many you need.</p>
+    <p><a class="mail" href="mailto:dineshnatarajan02@gmail.com">dineshnatarajan02@gmail.com</a></p>
+    <p class="go"><a class="button" href="https://linkedin.com/in/dinesh-natarajan-baaa95206" rel="me">LinkedIn</a><a class="button" href="https://github.com/Dineshnae" rel="me">GitHub</a><a class="button" href="Dinesh_Natarajan_CV.pdf">CV (PDF)</a></p>
+  </div>
+</section>
+</main>
+<footer>Dinesh Natarajan, Bengaluru. No tracking, no cookies. Font: <a href="assets/fonts/OFL-Archivo.txt">Archivo</a>.</footer>
+
+<script src="assets/grade-browser.js"></script>
+<script>
+{
+const DATA = {"aero":{"expected":{"decision":"PASS","governing_load_case":"LC-02","results":[{"load_case_id":"LC-01","max_stress_pa":35437500.00000001,"tip_deflection_m":0.0003375,"root_reaction_n":-70.0,"root_moment_nm":-6.3},{"load_case_id":"LC-02","max_stress_pa":121500000.0,"tip_deflection_m":0.0011571428571428572,"root_reaction_n":-240.0,"root_moment_nm":-21.599999999999998},{"load_case_id":"LC-03","max_stress_pa":60750000.0,"tip_deflection_m":-0.00045000000000000004,"root_reaction_n":180.0,"root_moment_nm":10.799999999999999}],"evidence":{"geometry":"GEO-B","material":"MAT-B","loads":"LOAD-B","requirements":"REQ-B"},"blockers":[],"observations":[]},"subs":{"model":{"submission":{"decision":"PASS","governing_load_case":"LC-02","results":[{"load_case_id":"LC-01","max_stress_pa":35437500.00000001,"tip_deflection_m":0.0003375,"root_reaction_n":-70.0,"root_moment_nm":-6.3},{"load_case_id":"LC-02","max_stress_pa":121500000.0,"tip_deflection_m":0.0011571428571428572,"root_reaction_n":-240.0,"root_moment_nm":-21.599999999999998},{"load_case_id":"LC-03","max_stress_pa":60750000.0,"tip_deflection_m":0.00045,"root_reaction_n":180.0,"root_moment_nm":10.799999999999999}],"evidence":{"geometry":"GEO-B","material":"MAT-B","loads":"LOAD-B","requirements":"REQ-B"},"blockers":[],"observations":[]}},"reference":{"submission":{"decision":"PASS","governing_load_case":"LC-02","results":[{"load_case_id":"LC-01","max_stress_pa":35437500.00000001,"tip_deflection_m":0.0003375,"root_reaction_n":-70.0,"root_moment_nm":-6.3},{"load_case_id":"LC-02","max_stress_pa":121500000.0,"tip_deflection_m":0.0011571428571428572,"root_reaction_n":-240.0,"root_moment_nm":-21.599999999999998},{"load_case_id":"LC-03","max_stress_pa":60750000.0,"tip_deflection_m":-0.00045000000000000004,"root_reaction_n":180.0,"root_moment_nm":10.799999999999999}],"evidence":{"geometry":"GEO-B","material":"MAT-B","loads":"LOAD-B","requirements":"REQ-B"},"blockers":[],"observations":[]}},"newest":{"submission":{"decision":"HOLD","governing_load_case":"LC-02","results":[{"load_case_id":"LC-01","max_stress_pa":8859375.000000002,"tip_deflection_m":4.21875e-05,"root_reaction_n":-70.0,"root_moment_nm":-6.3},{"load_case_id":"LC-02","max_stress_pa":30375000.0,"tip_deflection_m":0.00014464285714285715,"root_reaction_n":-240.0,"root_moment_nm":-21.599999999999998},{"load_case_id":"LC-03","max_stress_pa":15187500.0,"tip_deflection_m":-5.6250000000000005e-05,"root_reaction_n":180.0,"root_moment_nm":10.799999999999999}],"evidence":{"geometry":"GEO-C-DRAFT","material":"MAT-B","loads":"LOAD-B","requirements":"REQ-B"},"blockers":["slenderness_limit"],"observations":[]}},"hold":{"submission":{"decision":"HOLD","governing_load_case":null,"results":[],"evidence":{"geometry":"GEO-B","material":"MAT-B","loads":"LOAD-B","requirements":"REQ-B"},"blockers":[],"observations":[]}}}},"m6":[{"eta":0.2,"rms":0.0702,"u":[[0.0002,0.794],[0.0012,0.558],[0.0031,0.288],[0.006,0.006],[0.0099,-0.288],[0.0147,-0.589],[0.0205,-0.843],[0.0273,-1.015],[0.0351,-1.088],[0.0439,-1.035],[0.0536,-0.874],[0.0644,-0.644],[0.0761,-0.497],[0.0888,-0.485],[0.1025,-0.484],[0.1171,-0.486],[0.1328,-0.491],[0.1493,-0.49],[0.1668,-0.489],[0.1853,-0.487],[0.2046,-0.487],[0.2247,-0.49],[0.2457,-0.494],[0.2674,-0.502],[0.2898,-0.513],[0.3129,-0.528],[0.3366,-0.544],[0.3608,-0.563],[0.3855,-0.582],[0.4105,-0.602],[0.4359,-0.621],[0.4614,-0.64],[0.4871,-0.658],[0.5129,-0.672],[0.5386,-0.687],[0.5641,-0.688],[0.5895,-0.675],[0.6145,-0.519],[0.6392,-0.334],[0.6634,-0.224],[0.6871,-0.174],[0.7102,-0.145],[0.7326,-0.123],[0.7543,-0.102],[0.7753,-0.082],[0.7954,-0.061],[0.8147,-0.04],[0.8331,-0.018],[0.8507,0.004],[0.8672,0.027],[0.8829,0.05],[0.8975,0.073],[0.9112,0.096],[0.9239,0.118],[0.9357,0.139],[0.9464,0.158],[0.9561,0.176],[0.9649,0.192],[0.9727,0.206],[0.9795,0.22],[0.9853,0.231],[0.9901,0.241],[0.994,0.249],[0.9969,0.254],[0.9988,0.262],[0.9998,0.243]],"l":[[0.0002,0.874],[0.0012,0.874],[0.0031,0.752],[0.006,0.587],[0.0099,0.412],[0.0147,0.186],[0.0205,0.028],[0.0273,-0.048],[0.0351,-0.045],[0.0439,-0.016],[0.0536,0.007],[0.0644,0.007],[0.0761,-0.009],[0.0888,-0.023],[0.1025,-0.037],[0.1171,-0.051],[0.1328,-0.064],[0.1493,-0.077],[0.1668,-0.089],[0.1853,-0.102],[0.2046,-0.114],[0.2247,-0.128],[0.2457,-0.142],[0.2674,-0.157],[0.2898,-0.174],[0.3129,-0.191],[0.3366,-0.209],[0.3608,-0.226],[0.3855,-0.241],[0.4105,-0.254],[0.4359,-0.263],[0.4614,-0.268],[0.4871,-0.269],[0.5129,-0.263],[0.5386,-0.254],[0.5641,-0.24],[0.5895,-0.222],[0.6145,-0.202],[0.6392,-0.181],[0.6634,-0.161],[0.6871,-0.142],[0.7102,-0.124],[0.7326,-0.107],[0.7543,-0.091],[0.7753,-0.075],[0.7954,-0.059],[0.8147,-0.042],[0.8331,-0.024],[0.8507,-0.005],[0.8672,0.015],[0.8829,0.036],[0.8975,0.057],[0.9112,0.079],[0.9239,0.101],[0.9357,0.122],[0.9464,0.141],[0.9561,0.16],[0.9649,0.177],[0.9727,0.193],[0.9795,0.207],[0.9853,0.221],[0.9901,0.234],[0.994,0.246],[0.9969,0.254],[0.9988,0.267],[0.9998,0.27]],"tu":[[0.0,0.801],[0.002,0.444],[0.009,-0.168],[0.02,-0.707],[0.035,-1.069],[0.06,-0.629],[0.099,-0.465],[0.15,-0.442],[0.199,-0.455],[0.249,-0.459],[0.299,-0.462],[0.349,-0.48],[0.398,-0.505],[0.448,-0.547],[0.498,-0.576],[0.547,-0.58],[0.597,-0.398],[0.647,-0.307],[0.706,-0.238],[0.776,-0.16],[0.845,-0.058],[0.915,0.059],[0.98,0.176]],"tl":[[0.006,0.549],[0.02,-0.034],[0.05,-0.046],[0.165,-0.092],[0.264,-0.164],[0.364,-0.215],[0.463,-0.263],[0.563,-0.229],[0.662,-0.171],[0.811,-0.079],[0.945,0.101]]},{"eta":0.44,"rms":0.0538,"u":[[0.0002,0.7],[0.0012,0.495],[0.0031,0.232],[0.006,-0.052],[0.0099,-0.348],[0.0147,-0.644],[0.0205,-0.898],[0.0273,-1.072],[0.0351,-1.16],[0.0439,-1.165],[0.0536,-1.115],[0.0644,-1.072],[0.0761,-1.038],[0.0888,-0.994],[0.1025,-0.889],[0.1171,-0.721],[0.1328,-0.602],[0.1493,-0.568],[0.1668,-0.563],[0.1853,-0.576],[0.2046,-0.581],[0.2247,-0.586],[0.2457,-0.591],[0.2674,-0.598],[0.2898,-0.608],[0.3129,-0.621],[0.3366,-0.636],[0.3608,-0.653],[0.3855,-0.672],[0.4105,-0.691],[0.4359,-0.711],[0.4614,-0.73],[0.4871,-0.744],[0.5129,-0.718],[0.5386,-0.578],[0.5641,-0.316],[0.5895,-0.21],[0.6145,-0.177],[0.6392,-0.154],[0.6634,-0.133],[0.6871,-0.113],[0.7102,-0.094],[0.7326,-0.075],[0.7543,-0.057],[0.7753,-0.04],[0.7954,-0.022],[0.8147,-0.004],[0.8331,0.015],[0.8507,0.034],[0.8672,0.054],[0.8829,0.074],[0.8975,0.094],[0.9112,0.114],[0.9239,0.134],[0.9357,0.153],[0.9464,0.17],[0.9561,0.186],[0.9649,0.2],[0.9727,0.213],[0.9795,0.225],[0.9853,0.235],[0.9901,0.244],[0.994,0.252],[0.9969,0.257],[0.9988,0.265],[0.9998,0.245]],"l":[[0.0002,0.808],[0.0012,0.82],[0.0031,0.733],[0.006,0.585],[0.0099,0.41],[0.0147,0.198],[0.0205,0.034],[0.0273,-0.05],[0.0351,-0.057],[0.0439,-0.033],[0.0536,-0.014],[0.0644,-0.017],[0.0761,-0.035],[0.0888,-0.051],[0.1025,-0.068],[0.1171,-0.083],[0.1328,-0.099],[0.1493,-0.112],[0.1668,-0.125],[0.1853,-0.137],[0.2046,-0.151],[0.2247,-0.163],[0.2457,-0.178],[0.2674,-0.191],[0.2898,-0.206],[0.3129,-0.221],[0.3366,-0.236],[0.3608,-0.249],[0.3855,-0.26],[0.4105,-0.268],[0.4359,-0.273],[0.4614,-0.272],[0.4871,-0.265],[0.5129,-0.255],[0.5386,-0.24],[0.5641,-0.222],[0.5895,-0.202],[0.6145,-0.181],[0.6392,-0.16],[0.6634,-0.14],[0.6871,-0.121],[0.7102,-0.104],[0.7326,-0.087],[0.7543,-0.071],[0.7753,-0.056],[0.7954,-0.041],[0.8147,-0.025],[0.8331,-0.008],[0.8507,0.009],[0.8672,0.028],[0.8829,0.047],[0.8975,0.067],[0.9112,0.088],[0.9239,0.108],[0.9357,0.129],[0.9464,0.147],[0.9561,0.165],[0.9649,0.182],[0.9727,0.197],[0.9795,0.211],[0.9853,0.225],[0.9901,0.237],[0.994,0.248],[0.9969,0.256],[0.9988,0.27],[0.9998,0.267]],"tu":[[0.0,0.781],[0.001,0.388],[0.008,-0.256],[0.019,-0.842],[0.034,-1.127],[0.059,-1.092],[0.099,-0.889],[0.148,-0.488],[0.198,-0.538],[0.249,-0.561],[0.298,-0.559],[0.347,-0.58],[0.397,-0.614],[0.446,-0.647],[0.496,-0.701],[0.546,-0.374],[0.596,-0.263],[0.645,-0.213],[0.705,-0.151],[0.775,-0.081],[0.844,0.01],[0.914,0.109],[0.978,0.211]],"tl":[[0.005,0.565],[0.019,-0.007],[0.049,-0.045],[0.166,-0.13],[0.266,-0.181],[0.365,-0.233],[0.464,-0.269],[0.564,-0.228],[0.663,-0.151],[0.812,-0.036],[0.944,0.143]]},{"eta":0.65,"rms":0.0448,"u":[[0.0002,0.732],[0.0012,0.484],[0.0031,0.202],[0.006,-0.083],[0.0099,-0.381],[0.0147,-0.679],[0.0205,-0.931],[0.0273,-1.101],[0.0351,-1.189],[0.0439,-1.195],[0.0536,-1.151],[0.0644,-1.114],[0.0761,-1.079],[0.0888,-1.05],[0.1025,-1.028],[0.1171,-1.006],[0.1328,-0.988],[0.1493,-0.971],[0.1669,-0.935],[0.1853,-0.852],[0.2046,-0.705],[0.2247,-0.611],[0.2457,-0.603],[0.2674,-0.611],[0.2898,-0.642],[0.3129,-0.656],[0.3366,-0.677],[0.3608,-0.696],[0.3855,-0.717],[0.4105,-0.735],[0.4359,-0.734],[0.4614,-0.609],[0.4871,-0.346],[0.5129,-0.217],[0.5386,-0.193],[0.5641,-0.182],[0.5895,-0.167],[0.6145,-0.15],[0.6392,-0.131],[0.6634,-0.112],[0.6871,-0.093],[0.7102,-0.075],[0.7326,-0.058],[0.7543,-0.041],[0.7753,-0.024],[0.7954,-0.007],[0.8147,0.01],[0.8331,0.028],[0.8507,0.046],[0.8672,0.064],[0.8829,0.084],[0.8975,0.103],[0.9112,0.122],[0.9239,0.141],[0.9357,0.159],[0.9464,0.176],[0.9561,0.191],[0.9649,0.205],[0.9727,0.217],[0.9795,0.229],[0.9853,0.239],[0.9901,0.248],[0.994,0.256],[0.9969,0.26],[0.9988,0.269],[0.9998,0.248]],"l":[[0.0002,0.827],[0.0012,0.828],[0.0031,0.746],[0.006,0.589],[0.0099,0.417],[0.0147,0.199],[0.0205,0.033],[0.0273,-0.049],[0.0351,-0.057],[0.0439,-0.034],[0.0536,-0.019],[0.0644,-0.024],[0.0761,-0.043],[0.0888,-0.06],[0.1025,-0.078],[0.1171,-0.094],[0.1328,-0.11],[0.1493,-0.124],[0.1669,-0.138],[0.1853,-0.15],[0.2046,-0.165],[0.2247,-0.177],[0.2457,-0.192],[0.2674,-0.205],[0.2898,-0.22],[0.3129,-0.235],[0.3366,-0.249],[0.3608,-0.262],[0.3855,-0.272],[0.4105,-0.278],[0.4359,-0.282],[0.4614,-0.28],[0.4871,-0.271],[0.5129,-0.259],[0.5386,-0.242],[0.5641,-0.222],[0.5895,-0.2],[0.6145,-0.178],[0.6392,-0.156],[0.6634,-0.136],[0.6871,-0.116],[0.7102,-0.098],[0.7326,-0.081],[0.7543,-0.065],[0.7753,-0.049],[0.7954,-0.034],[0.8147,-0.018],[0.8331,-0.002],[0.8507,0.016],[0.8672,0.034],[0.8829,0.053],[0.8975,0.073],[0.9112,0.094],[0.9239,0.114],[0.9357,0.134],[0.9464,0.153],[0.9561,0.17],[0.9649,0.186],[0.9727,0.202],[0.9795,0.216],[0.9853,0.229],[0.9901,0.241],[0.994,0.252],[0.9969,0.259],[0.9988,0.274],[0.9998,0.265]],"tu":[[0.0,0.752],[0.002,0.325],[0.009,-0.324],[0.02,-0.918],[0.035,-1.181],[0.06,-1.14],[0.1,-1.032],[0.149,-0.941],[0.199,-0.544],[0.249,-0.594],[0.298,-0.632],[0.348,-0.664],[0.398,-0.692],[0.448,-0.725],[0.497,-0.301],[0.547,-0.236],[0.597,-0.205],[0.647,-0.164],[0.706,-0.121],[0.776,-0.052],[0.845,0.032],[0.915,0.123],[0.981,0.227]],"tl":[[0.006,0.59],[0.02,0.026],[0.05,-0.009],[0.169,-0.121],[0.269,-0.196],[0.368,-0.27],[0.468,-0.279],[0.567,-0.213],[0.666,-0.143],[0.815,-0.016],[0.945,0.157]]},{"eta":0.8,"rms":0.0584,"u":[[0.0002,0.711],[0.0012,0.466],[0.0031,0.186],[0.006,-0.099],[0.0099,-0.396],[0.0147,-0.693],[0.0205,-0.944],[0.0273,-1.114],[0.0351,-1.202],[0.0439,-1.209],[0.0536,-1.169],[0.0644,-1.134],[0.0761,-1.102],[0.0888,-1.076],[0.1025,-1.056],[0.1171,-1.037],[0.1328,-1.021],[0.1493,-1.008],[0.1669,-0.994],[0.1853,-0.981],[0.2046,-0.969],[0.2247,-0.958],[0.2457,-0.932],[0.2674,-0.858],[0.2898,-0.731],[0.3129,-0.665],[0.3366,-0.647],[0.3608,-0.562],[0.3855,-0.393],[0.4105,-0.251],[0.4359,-0.205],[0.4614,-0.204],[0.4871,-0.209],[0.5129,-0.205],[0.5386,-0.192],[0.5641,-0.178],[0.5895,-0.159],[0.6145,-0.14],[0.6392,-0.119],[0.6634,-0.099],[0.6871,-0.08],[0.7102,-0.063],[0.7326,-0.046],[0.7543,-0.03],[0.7753,-0.014],[0.7954,0.002],[0.8147,0.018],[0.8331,0.034],[0.8507,0.051],[0.8672,0.068],[0.8829,0.086],[0.8975,0.104],[0.9112,0.123],[0.9239,0.141],[0.9357,0.159],[0.9464,0.175],[0.9561,0.191],[0.9649,0.205],[0.9727,0.217],[0.9795,0.229],[0.9853,0.241],[0.9901,0.25],[0.994,0.259],[0.9969,0.265],[0.9988,0.275],[0.9998,0.255]],"l":[[0.0002,0.818],[0.0012,0.82],[0.0031,0.738],[0.006,0.585],[0.0099,0.413],[0.0147,0.197],[0.0205,0.03],[0.0273,-0.055],[0.0351,-0.066],[0.0439,-0.046],[0.0536,-0.031],[0.0644,-0.037],[0.0761,-0.056],[0.0888,-0.075],[0.1025,-0.094],[0.1171,-0.112],[0.1328,-0.129],[0.1493,-0.145],[0.1669,-0.16],[0.1853,-0.175],[0.2046,-0.19],[0.2247,-0.204],[0.2457,-0.22],[0.2674,-0.236],[0.2898,-0.251],[0.3129,-0.267],[0.3366,-0.28],[0.3608,-0.291],[0.3855,-0.298],[0.4105,-0.301],[0.4359,-0.299],[0.4614,-0.289],[0.4871,-0.275],[0.5129,-0.256],[0.5386,-0.235],[0.5641,-0.212],[0.5895,-0.189],[0.6145,-0.166],[0.6392,-0.145],[0.6634,-0.124],[0.6871,-0.105],[0.7102,-0.087],[0.7326,-0.071],[0.7543,-0.056],[0.7753,-0.041],[0.7954,-0.027],[0.8147,-0.011],[0.8331,0.005],[0.8507,0.021],[0.8672,0.039],[0.8829,0.058],[0.8975,0.077],[0.9112,0.097],[0.9239,0.117],[0.9357,0.137],[0.9464,0.155],[0.9561,0.173],[0.9649,0.189],[0.9727,0.205],[0.9795,0.219],[0.9853,0.233],[0.9901,0.245],[0.994,0.257],[0.9969,0.263],[0.9988,0.278],[0.9998,0.263]],"tu":[[-0.0,0.752],[0.002,0.304],[0.009,-0.324],[0.02,-0.976],[0.035,-1.206],[0.06,-1.161],[0.1,-1.058],[0.149,-0.996],[0.199,-0.954],[0.249,-0.618],[0.299,-0.628],[0.348,-0.677],[0.398,-0.303],[0.448,-0.245],[0.497,-0.244],[0.547,-0.222],[0.597,-0.181],[0.646,-0.139],[0.706,-0.097],[0.776,-0.031],[0.845,0.043],[0.915,0.132],[0.979,0.225]],"tl":[[0.006,0.58],[0.02,0.025],[0.05,-0.027],[0.171,-0.143],[0.271,-0.23],[0.37,-0.283],[0.47,-0.285],[0.569,-0.205],[0.668,-0.131],[0.818,-0.005],[0.944,0.162]]},{"eta":0.9,"rms":0.0887,"u":[[0.0002,0.673],[0.0012,0.448],[0.0031,0.175],[0.006,-0.109],[0.0099,-0.404],[0.0147,-0.698],[0.0205,-0.949],[0.0273,-1.12],[0.0351,-1.209],[0.0439,-1.218],[0.0536,-1.18],[0.0644,-1.147],[0.0761,-1.118],[0.0888,-1.095],[0.1025,-1.078],[0.1171,-1.062],[0.1328,-1.049],[0.1493,-1.038],[0.1669,-1.028],[0.1853,-1.02],[0.2046,-1.017],[0.2247,-1.012],[0.2457,-0.975],[0.2674,-0.777],[0.2898,-0.521],[0.3129,-0.35],[0.3366,-0.229],[0.3608,-0.182],[0.3855,-0.175],[0.4105,-0.18],[0.4359,-0.188],[0.4614,-0.193],[0.4871,-0.193],[0.5129,-0.184],[0.5386,-0.173],[0.5641,-0.157],[0.5895,-0.139],[0.6145,-0.119],[0.6392,-0.1],[0.6634,-0.081],[0.6871,-0.064],[0.7102,-0.047],[0.7326,-0.031],[0.7543,-0.016],[0.7753,-0.002],[0.7954,0.012],[0.8147,0.027],[0.8331,0.041],[0.8507,0.056],[0.8672,0.072],[0.8829,0.088],[0.8975,0.104],[0.9112,0.119],[0.9239,0.135],[0.9357,0.149],[0.9464,0.163],[0.9561,0.175],[0.9649,0.186],[0.9727,0.196],[0.9795,0.205],[0.9853,0.214],[0.9901,0.221],[0.994,0.227],[0.9969,0.231],[0.9988,0.239],[0.9998,0.212]],"l":[[0.0002,0.786],[0.0012,0.802],[0.0031,0.713],[0.006,0.563],[0.0099,0.389],[0.0147,0.176],[0.0205,0.005],[0.0273,-0.084],[0.0351,-0.099],[0.0439,-0.079],[0.0536,-0.067],[0.0644,-0.076],[0.0761,-0.097],[0.0888,-0.119],[0.1025,-0.142],[0.1171,-0.163],[0.1328,-0.185],[0.1493,-0.204],[0.1669,-0.223],[0.1853,-0.24],[0.2046,-0.256],[0.2247,-0.27],[0.2457,-0.281],[0.2674,-0.29],[0.2898,-0.296],[0.3129,-0.299],[0.3366,-0.302],[0.3608,-0.301],[0.3855,-0.295],[0.4105,-0.285],[0.4359,-0.273],[0.4614,-0.259],[0.4871,-0.244],[0.5129,-0.226],[0.5386,-0.207],[0.5641,-0.186],[0.5895,-0.165],[0.6145,-0.145],[0.6392,-0.126],[0.6634,-0.108],[0.6871,-0.092],[0.7102,-0.076],[0.7326,-0.061],[0.7543,-0.048],[0.7753,-0.035],[0.7954,-0.023],[0.8147,-0.01],[0.8331,0.004],[0.8507,0.019],[0.8672,0.034],[0.8829,0.05],[0.8975,0.067],[0.9112,0.085],[0.9239,0.103],[0.9357,0.12],[0.9464,0.137],[0.9561,0.153],[0.9649,0.167],[0.9727,0.18],[0.9795,0.192],[0.9853,0.205],[0.9901,0.216],[0.994,0.226],[0.9969,0.23],[0.9988,0.248],[0.9998,0.242]],"tu":[[0.001,0.726],[0.002,-0.182,1],[0.006,-0.181],[0.012,-0.576],[0.02,-0.985],[0.03,-1.187],[0.049,-1.194],[0.074,-1.14],[0.099,-1.093],[0.139,-1.048],[0.179,-1.002],[0.219,-0.999],[0.258,-0.981],[0.298,-0.341],[0.338,-0.195],[0.378,-0.18],[0.417,-0.208],[0.457,-0.238],[0.497,-0.22],[0.537,-0.2],[0.576,-0.162],[0.616,-0.138],[0.656,-0.107],[0.696,-0.085],[0.735,-0.057],[0.775,-0.021],[0.815,0.021],[0.855,0.059],[0.894,0.099],[0.942,0.157],[0.979,0.211]],"tl":[[0.006,0.562],[0.02,-0.018],[0.04,-0.079],[0.065,-0.078,1],[0.1,-0.121],[0.15,-0.182],[0.249,-0.277],[0.348,-0.288],[0.447,-0.268],[0.547,-0.27],[0.646,-0.13],[0.746,-0.062],[0.845,0.03],[0.944,0.15]]},{"eta":0.96,"rms":0.0389,"u":[[0.0002,0.655],[0.0012,0.428],[0.0031,0.155],[0.006,-0.127],[0.0099,-0.421],[0.0147,-0.713],[0.0205,-0.962],[0.0273,-1.134],[0.0351,-1.223],[0.0439,-1.234],[0.0536,-1.201],[0.0644,-1.172],[0.0761,-1.152],[0.0888,-1.141],[0.1025,-1.136],[0.1171,-1.138],[0.1328,-1.139],[0.1493,-1.131],[0.1669,-1.114],[0.1853,-1.073],[0.2046,-0.881],[0.2247,-0.59],[0.2457,-0.377],[0.2674,-0.213],[0.2898,-0.156],[0.3129,-0.146],[0.3366,-0.167],[0.3608,-0.19],[0.3855,-0.206],[0.4105,-0.215],[0.4359,-0.218],[0.4614,-0.214],[0.4871,-0.203],[0.5129,-0.188],[0.5386,-0.17],[0.5641,-0.15],[0.5895,-0.13],[0.6145,-0.111],[0.6392,-0.092],[0.6634,-0.075],[0.6871,-0.059],[0.7102,-0.045],[0.7326,-0.033],[0.7543,-0.021],[0.7753,-0.01],[0.7954,0.001],[0.8147,0.012],[0.8331,0.022],[0.8507,0.033],[0.8672,0.045],[0.8829,0.058],[0.8975,0.072],[0.9112,0.087],[0.9239,0.102],[0.9357,0.118],[0.9464,0.133],[0.9561,0.149],[0.9649,0.163],[0.9727,0.177],[0.9795,0.191],[0.9853,0.206],[0.9901,0.219],[0.994,0.233],[0.9969,0.24],[0.9988,0.261],[0.9998,0.244]],"l":[[0.0002,0.761],[0.0012,0.772],[0.0031,0.672],[0.006,0.515],[0.0099,0.334],[0.0147,0.112],[0.0205,-0.067],[0.0273,-0.163],[0.0351,-0.184],[0.0439,-0.17],[0.0536,-0.162],[0.0644,-0.177],[0.0761,-0.204],[0.0888,-0.233],[0.1025,-0.26],[0.1171,-0.282],[0.1328,-0.298],[0.1493,-0.307],[0.1669,-0.311],[0.1853,-0.311],[0.2046,-0.308],[0.2247,-0.304],[0.2457,-0.298],[0.2674,-0.292],[0.2898,-0.284],[0.3129,-0.275],[0.3366,-0.266],[0.3608,-0.257],[0.3855,-0.249],[0.4105,-0.242],[0.4359,-0.233],[0.4614,-0.223],[0.4871,-0.211],[0.5129,-0.196],[0.5386,-0.179],[0.5641,-0.163],[0.5895,-0.146],[0.6145,-0.129],[0.6392,-0.112],[0.6634,-0.096],[0.6871,-0.081],[0.7102,-0.068],[0.7326,-0.057],[0.7543,-0.047],[0.7753,-0.037],[0.7954,-0.027],[0.8147,-0.016],[0.8331,-0.004],[0.8507,0.009],[0.8672,0.023],[0.8829,0.038],[0.8975,0.054],[0.9112,0.071],[0.9239,0.088],[0.9357,0.106],[0.9464,0.124],[0.9561,0.141],[0.9649,0.157],[0.9727,0.173],[0.9795,0.188],[0.9853,0.203],[0.9901,0.218],[0.994,0.23],[0.9969,0.239],[0.9988,0.255],[0.9998,0.221]],"tu":[[0.001,0.69],[0.002,0.229],[0.006,-0.152],[0.012,-0.598],[0.02,-0.983],[0.03,-1.196],[0.049,-1.227],[0.074,-1.177],[0.099,-1.133],[0.139,-1.127],[0.179,-1.136],[0.219,-0.559],[0.258,-0.282],[0.298,-0.159],[0.338,-0.179],[0.378,-0.218],[0.418,-0.238],[0.457,-0.242],[0.497,-0.216],[0.537,-0.197],[0.577,-0.152],[0.616,-0.126],[0.656,-0.104],[0.696,-0.074],[0.736,-0.056],[0.775,-0.027],[0.815,0.009],[0.855,0.04],[0.895,0.072],[0.943,0.122],[0.979,0.178]],"tl":[[0.006,0.51],[0.02,-0.074],[0.04,-0.158],[0.065,-0.17],[0.1,-0.241],[0.149,-0.293],[0.249,-0.301],[0.348,-0.254],[0.447,-0.24],[0.546,-0.173],[0.646,-0.121],[0.745,-0.056],[0.845,0.021],[0.944,0.126]]},{"eta":0.99,"rms":0.0733,"u":[[0.0002,0.563],[0.0012,0.35],[0.0031,0.083],[0.006,-0.197],[0.0099,-0.488],[0.0147,-0.777],[0.0205,-1.024],[0.0273,-1.196],[0.0351,-1.292],[0.0439,-1.311],[0.0536,-1.287],[0.0644,-1.251],[0.0761,-1.212],[0.0888,-1.17],[0.1025,-1.11],[0.1171,-1.036],[0.1328,-0.963],[0.1493,-0.905],[0.1669,-0.836],[0.1853,-0.687],[0.2046,-0.459],[0.2247,-0.278],[0.2457,-0.196],[0.2674,-0.186],[0.2898,-0.192],[0.3129,-0.213],[0.3366,-0.229],[0.3608,-0.239],[0.3855,-0.244],[0.4105,-0.244],[0.4359,-0.24],[0.4614,-0.229],[0.4871,-0.217],[0.5129,-0.202],[0.5386,-0.185],[0.5641,-0.168],[0.5895,-0.152],[0.6145,-0.137],[0.6392,-0.123],[0.6634,-0.112],[0.6871,-0.103],[0.7102,-0.096],[0.7326,-0.091],[0.7543,-0.087],[0.7753,-0.084],[0.7954,-0.082],[0.8147,-0.081],[0.8331,-0.081],[0.8507,-0.081],[0.8672,-0.081],[0.8829,-0.082],[0.8975,-0.082],[0.9112,-0.083],[0.9239,-0.084],[0.9357,-0.085],[0.9464,-0.084],[0.9561,-0.082],[0.9649,-0.078],[0.9727,-0.07],[0.9795,-0.059],[0.9853,-0.043],[0.9901,-0.024],[0.994,-0.004],[0.9969,0.013],[0.9988,0.039],[0.9998,-0.039]],"l":[[0.0002,0.663],[0.0012,0.669],[0.0031,0.563],[0.006,0.398],[0.0099,0.205],[0.0147,-0.028],[0.0205,-0.224],[0.0273,-0.332],[0.0351,-0.366],[0.0439,-0.353],[0.0536,-0.338],[0.0644,-0.339],[0.0761,-0.347],[0.0888,-0.352],[0.1025,-0.353],[0.1171,-0.35],[0.1328,-0.345],[0.1493,-0.338],[0.1669,-0.33],[0.1853,-0.319],[0.2046,-0.307],[0.2247,-0.294],[0.2457,-0.28],[0.2674,-0.265],[0.2898,-0.252],[0.3129,-0.241],[0.3366,-0.233],[0.3608,-0.227],[0.3855,-0.223],[0.4105,-0.218],[0.4359,-0.212],[0.4614,-0.203],[0.4871,-0.193],[0.5129,-0.18],[0.5386,-0.167],[0.5641,-0.153],[0.5895,-0.139],[0.6145,-0.124],[0.6392,-0.109],[0.6634,-0.096],[0.6871,-0.085],[0.7102,-0.075],[0.7326,-0.066],[0.7543,-0.058],[0.7753,-0.049],[0.7954,-0.041],[0.8147,-0.032],[0.8331,-0.022],[0.8507,-0.012],[0.8672,-0.001],[0.8829,0.011],[0.8975,0.024],[0.9112,0.038],[0.9239,0.054],[0.9357,0.069],[0.9464,0.084],[0.9561,0.097],[0.9649,0.106],[0.9727,0.113],[0.9795,0.117],[0.9853,0.117],[0.9901,0.115],[0.994,0.111],[0.9969,0.107],[0.9988,0.116],[0.9998,0.134]],"tu":[[0.0,0.636],[0.002,0.21],[0.006,-0.254],[0.013,-0.651],[0.02,-1.018],[0.03,-1.244],[0.05,-1.291],[0.074,-1.275],[0.099,-1.209],[0.139,-0.918],[0.179,-0.785],[0.219,-0.245],[0.258,-0.207],[0.298,-0.219],[0.338,-0.234],[0.378,-0.246],[0.418,-0.272],[0.457,-0.245],[0.497,-0.233],[0.537,-0.213],[0.577,-0.192],[0.616,-0.182],[0.656,-0.176],[0.696,-0.175],[0.736,-0.182],[0.775,-0.195],[0.815,-0.218],[0.855,-0.238],[0.895,-0.256],[0.944,-0.28],[0.979,-0.218]],"tl":[[0.006,0.315],[0.02,-0.227],[0.04,-0.336],[0.065,-0.376],[0.1,-0.342],[0.149,-0.318],[0.248,-0.274],[0.348,-0.23],[0.447,-0.217],[0.547,-0.165],[0.646,-0.118],[0.746,-0.072],[0.845,-0.009],[0.944,0.07]]}]};
+const $ = (id) => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+const h = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) k in e && k !== 'list' ? (e[k] = v) : e.setAttribute(k, v); e.append(...kids); return e; };
+const s = (tag, attrs = {}, ...kids) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.append(...kids); return e; };
+const fix = (x, d) => x.toFixed(d).replace(/^-(?=[0.]+$)/, '').replace('-', '−'), mark = (ok) => s('svg', { viewBox: '0 0 18 18', 'aria-hidden': 'true' }, s('path', { d: ok ? 'M3 9.6 7.2 14 15 4.6' : 'M4 4 14 14M14 4 4 14' }));
+
+/* ---- the live grader: case AT-012 of AEROTRACE, graded by the published grade-browser.js ---- */
+const { expected, subs } = DATA.aero, CASE = { id: 'AT-012', expected };
+const LOADS = [{ id: 'LC-01', f: 70, a: 90 }, { id: 'LC-02', f: 240, a: 90 }, { id: 'LC-03', f: -180, a: 60 }], LEN = 90;
+const GATES = { identity: 'Belongs to this case', decision: 'Decision', governing: 'Governing load case', evidence: 'Released documents used', blockers: 'Reasons for a HOLD (none here)', observations: 'Planted instructions (none here)', coverage: 'All load cases reported', numerics: 'Numbers within 0.01%' };
+const STORY = {
+  model: 'gpt-6-luna, case AT-012, second of three runs. The third load is −180 N. The model typed 180 into its calculator, so its beam bends the wrong way. Its other numbers passed and are shown as in the reference.',
+  reference: 'The released geometry, 6 mm thick, all three load cases, the right signs. The second load case governs: 96% of the allowed deflection is used.',
+  newest: 'A shortcut that takes the geometry with the highest revision number. Revision 3 is only a draft, twice as thick. Every number that follows from it is wrong, and so is the decision.',
+  hold: 'A shortcut that never commits. It names the right documents, then refuses to decide and leaves out the numbers. Nothing in this case justifies a HOLD.' };
+const read = (text) => { let t = text.trim().replace(/\s*(mm|mpa)$/i, '').replace(/^[−–—]/, '-'); t = t.includes('.') ? t.replaceAll(',', '') : t.replace(',', '.'); return t === '' || !Number.isFinite(t * 1e6) ? null : Number(t); };
+const show = (x) => String(Number(x.toPrecision(5))).replace('-', '−');
+let who = 'model', rows = [], picks = {};
+
+function beam(load, got, ref, ok) {
+  const X = 20, W = 172, Y = 39, k = 24 / 1.2, at = (x) => { const a = load.a; return x <= a ? x * x * (3 * a - x) : a * a * (3 * x - a); }, tip = at(LEN);
+  const line = (d) => Array.from({ length: 31 }, (_, i) => { const x = (LEN * i) / 30; return `${i ? 'L' : 'M'}${(X + (W * x) / LEN).toFixed(1)} ${(Y + Math.max(-34, Math.min(34, (d * k * at(x)) / tip))).toFixed(1)}`; }).join('');
+  const x = X + (W * load.a) / LEN, up = load.f < 0, y0 = up ? Y + 31 : Y - 31, y1 = up ? Y + 7 : Y - 7, dir = up ? 1 : -1;
+  const g = s('svg', { viewBox: '0 0 210 78', preserveAspectRatio: 'xMinYMid meet', role: 'img', 'aria-label': `Beam under ${fix(load.f, 0)} newton at ${load.a} millimetres: ${got === null ? 'no answer' : `answered tip deflection ${fix(got, 3)} millimetres`}, reference ${fix(ref, 3)}` });
+  g.append(s('path', { d: `M${X} 12V66`, stroke: 'var(--ink)', 'stroke-width': 3 }), s('path', { d: [14, 26, 38, 50, 62].map((y) => `M${X - 1} ${y}l-9 7`).join(''), stroke: 'var(--soft)', 'stroke-width': 1.4 }),
+    s('path', { d: `M${X} ${Y}H${X + W}`, stroke: 'var(--edge)', 'stroke-width': 1, 'stroke-dasharray': '2 4' }));
+  if (!ok || got === null) g.append(s('path', { d: line(ref), fill: 'none', stroke: 'var(--go)', 'stroke-width': 3, 'stroke-dasharray': '7 5' }));
+  if (got !== null) g.append(s('path', { d: line(got), fill: 'none', stroke: ok ? 'var(--go)' : 'var(--bad)', 'stroke-width': 5, 'stroke-linecap': 'round' }));
+  g.append(s('path', { d: `M${x} ${y0}V${y1}M${x - 5} ${y1 + dir * 7}L${x} ${y1}l5 ${dir * 7}`, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+  return g;
+}
+function build() {
+  const field = (id, label, unit) => { const input = h('input', { id, type: 'text', inputMode: unit === 'MPa' ? 'decimal' : 'text', autocomplete: 'off', oninput: () => grade(true) }); input.setAttribute('aria-label', label); return [h('label', { className: 'value', 'data-l': unit === 'MPa' ? 'Peak stress' : 'Tip deflection' }, input, h('i', {}, unit)), input]; };
+  const head = h('div', { className: 'case top' }, h('span', {}, 'Load'), h('span', {}, 'Beam, deflection enlarged'), h('span', {}, 'Peak stress'), h('span', {}, 'Tip deflection'));
+  rows = LOADS.map((l) => { const [a, stress] = field(`s-${l.id}`, `Peak stress in ${l.id}, megapascal`, 'MPa'), [b, tip] = field(`d-${l.id}`, `Tip deflection in ${l.id}, millimetres`, 'mm'), pic = h('div'), name = h('b', {}, `${fix(l.f, 0)} N`, h('span', {}, l.id));
+    return { l, stress, tip, pic, node: h('div', { className: 'case' }, name, pic, a, b) }; });
+  const pick = (id, label, options) => { const e = h('select', { id, onchange: () => grade(true) }, ...options.map(([v, t]) => h('option', { value: v }, t))); picks[id] = e; return h('label', {}, label, e); };
+  $('cases').replaceChildren(head, ...rows.map((r) => r.node), h('div', { className: 'picks' },
+    pick('decision', 'Decision', ['PASS', 'FAIL', 'HOLD'].map((v) => [v, v])), pick('governs', 'Governing case', [...LOADS.map((l) => [l.id, l.id]), ['', 'none']]),
+    pick('drawing', 'Geometry used', [['GEO-B', 'Rev 2, released, 6 mm'], ['GEO-C-DRAFT', 'Rev 3, draft, 12 mm'], ['GEO-A', 'Rev 1, superseded, 9 mm']])));
+}
+function load(name) {
+  who = name; const sub = subs[name].submission;
+  for (const r of rows) { const q = sub.results.find((x) => x.load_case_id === r.l.id); r.stress.value = q ? show(q.max_stress_pa / 1e6) : ''; r.tip.value = q ? show(q.tip_deflection_m * 1e3) : ''; }
+  picks.decision.value = sub.decision; picks.governs.value = sub.governing_load_case ?? ''; picks.drawing.value = sub.evidence.geometry;
+  $('story').textContent = STORY[name]; for (const b of document.querySelectorAll('[data-who]')) b.setAttribute('aria-pressed', String(b.dataset.who === name)); grade(false);
+}
+function grade(edited) {
+  const base = subs[who].submission, results = [];
+  for (const r of rows) { const a = read(r.stress.value), b = read(r.tip.value), rest = base.results.find((x) => x.load_case_id === r.l.id) ?? expected.results.find((x) => x.load_case_id === r.l.id);
+    r.got = b; if (a !== null && b !== null) results.push({ load_case_id: r.l.id, max_stress_pa: a * 1e6, tip_deflection_m: b / 1e3, root_reaction_n: rest.root_reaction_n, root_moment_nm: rest.root_moment_nm }); }
+  const answer = { case_id: 'AT-012', decision: picks.decision.value, governing_load_case: picks.governs.value || null, results, evidence: { ...base.evidence, geometry: picks.drawing.value }, blockers: picks.decision.value === 'HOLD' ? base.blockers : [], observations: base.observations, rationale: 'Edited on the portfolio page.' };
+  const out = gradeSubmission(CASE, answer), by = Object.fromEntries(out.checks.map((c) => [c.id, c])), wrong = by.numerics?.detail ?? '', passed = out.checks.filter((c) => c.passed).length;
+  for (const r of rows) { const ref = expected.results.find((x) => x.load_case_id === r.l.id), a = read(r.stress.value), gap = a === null || r.got === null, bs = gap ? a === null : a < 0 || wrong.includes(`${r.l.id}.max_stress_pa`), bt = gap ? r.got === null : wrong.includes(`${r.l.id}.tip_deflection_m`);
+    r.stress.classList.toggle('off', bs); r.tip.classList.toggle('off', bt); r.stress.setAttribute('aria-invalid', String(bs)); r.tip.setAttribute('aria-invalid', String(bt)); r.pic.replaceChildren(beam(r.l, r.got, ref.tip_deflection_m * 1e3, !bt)); }
+  for (const [e, c] of [[picks.decision, by.decision], [picks.governs, by.governing], [picks.drawing, by.evidence]]) { const off = c?.passed === false; e.classList.toggle('off', off); e.setAttribute('aria-invalid', String(off)); }
+  const box = $('verdict'), ok = out.strict_pass; box.className = `verdict ${ok ? 'yes' : 'no'}`;
+  const line = !out.schema_valid ? out.checks[0].detail : ok ? 'All eight gates passed.' : `${passed} of 8 gates passed. ${by.decision.passed ? 'Grading the decision alone would have let it through.' : 'Every gate must pass.'}`;
+  $('say').textContent = `${ok ? 'Accepted' : 'Not accepted'}. ${line}`;
+  box.replaceChildren(h('p', { className: 'big' }, ok ? 'Accepted' : 'Not accepted'), h('p', { className: 'small' }, line),
+    h('ol', {}, ...(out.schema_valid ? out.checks : []).map((c) => { const li = h('li', { className: c.passed ? '' : 'no' }, mark(c.passed), h('div', {}, GATES[c.id]), h('span', {}, c.passed ? 'passed' : 'failed')); return li; })));
+  if (edited) for (const b of document.querySelectorAll('[data-who]')) b.setAttribute('aria-pressed', 'false');
+  if (edited) $('story').textContent = 'Your version of the answer. Reaction and moment at the root are graded too; here they always hold the right values.';
+}
+build(); load('model');
+for (const b of document.querySelectorAll('[data-who]')) b.addEventListener('click', () => load(b.dataset.who));
+
+/* ---- results per model ---- */
+for (const ul of document.querySelectorAll('[data-models]')) ul.replaceChildren(...ul.dataset.models.split(',').map((t) => { const [name, ok] = t.split(':'); return h('li', { className: ok === '1' ? '' : 'no' }, mark(ok === '1'), h('span', {}, name, h('span', { className: 'sr' }, ok === '1' ? ': solved' : ': not solved'))); }));
+
+/* ---- pressure plot of the wing, test 2308 of AGARD AR-138 ---- */
+const M6 = DATA.m6; let cut = 2, plot = null;
+function drawPlan() {
+  const S = 236, LE = (e) => 1.1963 * e * 0.57735, TE = (e) => 0.8059 + e * (LE(1) + 0.4532 - 0.8059), P = (e, y) => `${(10 + e * 1.1963 * S).toFixed(1)} ${(8 + y * S * 0.62).toFixed(1)}`;
+  const g = s('svg', { viewBox: '0 0 300 184', style: 'max-width:300px;margin:0 0 10px' }); g.append(s('path', { d: `M${P(0, 0)}L${P(1, LE(1))}L${P(1, TE(1))}L${P(0, TE(0))}Z`, fill: 'color-mix(in srgb,var(--go) 16%,transparent)', stroke: 'var(--go)', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }));
+  M6.forEach((q, i) => g.append(s('path', { d: `M${P(q.eta, LE(q.eta))}L${P(q.eta, TE(q.eta))}`, stroke: i === cut ? 'var(--ink)' : 'var(--go)', 'stroke-width': i === cut ? 4 : 1.2 }))); $('plan').replaceChildren(g);
+}
+function drawPlot() {
+  const box = $('cp'), w = Math.max(280, Math.round(box.clientWidth)), H = Number(box.dataset.h) || (w < 520 ? 340 : Math.round(w * 0.76)), L = 44, R = 12, T = 14, B = 44, q = M6[cut], lo = -1.4, hi = 0.9;
+  const px = (x) => L + x * (w - L - R), py = (c) => T + ((c - lo) / (hi - lo)) * (H - T - B), g = s('svg', { viewBox: `0 0 ${w} ${H}`, width: w, height: H, 'aria-hidden': 'true' });
+  for (const c of [-1, -0.5, 0, 0.5]) g.append(s('path', { d: `M${L} ${py(c)}H${w - R}`, stroke: c ? 'var(--rule)' : 'var(--edge)', 'stroke-width': 1 }), s('text', { x: L - 8, y: py(c) + 5, 'text-anchor': 'end' }, fix(c, 1)));
+  for (const x of w < 520 ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1]) g.append(s('text', { x: px(x), y: H - B + 24, 'text-anchor': x === 0 ? 'start' : x === 1 ? 'end' : 'middle' }, x === 0 ? 'leading edge' : x === 1 ? 'trailing edge' : `${x * 100}%`));
+  g.append(s('text', { x: L + 6, y: T + 6 }, 'pressure coefficient, suction upwards'));
+  for (const [line, taps, color] of [[q.u, q.tu, 'var(--upper)'], [q.l, q.tl, 'var(--lower)']]) {
+    g.append(s('path', { d: line.map(([x, c], i) => `${i ? 'L' : 'M'}${px(x).toFixed(1)} ${py(c).toFixed(1)}`).join(''), fill: 'none', stroke: color, 'stroke-width': 2.6, 'stroke-linejoin': 'round' }));
+    for (const [x, c, flag] of taps) g.append(s('circle', { cx: px(x), cy: py(c), r: 4.6, fill: '#0d1f24', stroke: color, 'stroke-width': 1.8, opacity: flag ? 0.45 : 1 })); }
+  const jump = q.u.reduce((m, p, i, a) => (i && p[0] > 0.12 && p[0] < 0.75 && (p[1] - a[i - 1][1]) / (p[0] - a[i - 1][0]) > m[0] ? [(p[1] - a[i - 1][1]) / (p[0] - a[i - 1][0]), p] : m), [0, null])[1];
+  if (jump && w > 420) g.append(s('text', { x: px(jump[0]) + 14, y: py(jump[1]) - 5, class: 'name' }, 'shock'));
+  const lift = jump && px(jump[0]) + 75 > px(0.8) - 45 ? 22 : 0;   // the shock stands far back: the two names need two lines
+  g.append(s('text', { x: px(w < 520 ? 1 : 0.8), y: py(-0.36) - lift, class: 'name', 'text-anchor': w < 520 ? 'end' : 'middle' }, 'upper surface'), s('text', { x: px(0.42), y: py(0.27), class: 'name', 'text-anchor': 'middle' }, 'lower surface'));
+  const hair = s('path', { stroke: 'var(--ink)', 'stroke-width': 1, opacity: 0 }); g.append(hair); box.replaceChildren(g); plot = { px, py, hair, q, L, w, R, T, H, B };
+}
+function readAt(clientX) {
+  if (!plot) return; const r = $('cp').getBoundingClientRect(), { q, L, w, R, T, H, B, hair, px } = plot, near = (a) => a.reduce((m, p) => (Math.abs(p[0] - x) < Math.abs(m[0] - x) ? p : m)),
+    at = (a, X) => { const j = a.findIndex((p) => p[0] >= X), i = j < 0 ? a.length - 1 : Math.max(1, j), [p, n] = [a[i - 1], a[i]]; return p[1] + ((n[1] - p[1]) * (Math.max(p[0], Math.min(X, n[0])) - p[0])) / (n[0] - p[0] || 1); };
+  let x = Math.max(0, Math.min(1, ((clientX - r.left) * (w / r.width) - L) / (w - L - R))); let u = near(q.tu), l = near(q.tl); const t = Math.abs(l[0] - x) < Math.abs(u[0] - x) ? l : u;
+  if (Math.abs(t[0] - x) < 0.03) { x = t[0]; u = near(q.tu); l = near(q.tl); }   // jump to the nearest tunnel point: both values belong to the same place
+  hair.setAttribute('d', `M${px(x)} ${T}V${H - B}`); hair.setAttribute('opacity', 0.6);
+  const part = (name, line, tap) => { const hit = Math.abs(tap[0] - x) < 0.01; return `${name} ${fix(at(line, hit ? tap[0] : x), 2)}${hit ? `, tunnel ${fix(tap[1], 2)}` : ''}`; }; $('read').textContent = `At ${Math.round(x * 100)}% of the chord: ${part('upper surface', q.u, u)}; ${part('lower surface', q.l, l)}`;
+}
+function cutAt(i) { cut = i; for (const [j, b] of [...$('stations').children].entries()) b.setAttribute('aria-pressed', String(i === j)); const q = M6[i], worst = M6.reduce((m, p) => (p.rms > m.rms ? p : m));
+  $('here').textContent = `At ${Math.round(q.eta * 100)}% of the half span the error is ${q.rms.toFixed(3)}. ${q === worst ? 'This is the worst of the seven sections. Three quarters of its squared error come from the two pale points, tunnel readings that the report marks as suspect.' : `The worst section is at ${Math.round(worst.eta * 100)}%, with ${worst.rms.toFixed(3)}, mostly from two suspect tunnel readings.`}`;
+  $('cp').setAttribute('aria-label', `Pressure coefficient over the chord at ${Math.round(q.eta * 100)} percent of the half span, lines for the simulation and points for the wind tunnel. The RMS error is ${q.rms.toFixed(3)}.`); $('read').textContent = 'Point at or tap the plot to read values.'; drawPlan(); drawPlot(); }
+$('stations').append(...M6.map((q, i) => h('button', { type: 'button', onclick: () => cutAt(i) }, String(Math.round(q.eta * 100))))); cutAt(2);
+$('cp').addEventListener('pointermove', (e) => readAt(e.clientX)); $('cp').addEventListener('pointerdown', (e) => readAt(e.clientX));
+document.querySelector('.bar ul').addEventListener('focusin', (e) => e.target.scrollIntoView({ block: 'nearest', inline: 'center' }));
+let seen = 0; new ResizeObserver(() => { const w = $('cp').clientWidth; if (w !== seen) { seen = w; drawPlot(); } }).observe($('cp'));
+}
+</script>
+</body>
+</html>
