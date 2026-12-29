@@ -2,12 +2,12 @@
 
 > Aerospace engineer (MSc, University of Salford) in Bengaluru, India. Writes engineering tasks for AI agents and graders that check the physics: mechanical CAD, structures, FEA and CFD. Contact: dineshnatarajan02@gmail.com
 
-For evaluation and reinforcement learning. Each task comes with a problem statement, a reference solution, a Docker environment and a deterministic Python grader, and is tested for reward hacking before delivery. Seven expert tasks accepted in the Handshake AI Fellowship since September 2026, after multi-stage review. Available 20 or more hours a week, with at least 4 hours of daily overlap with US Pacific time. Tasks for clients are confidential; the two benchmarks below are open.
+For evaluation and reinforcement learning. Each task comes with a problem statement, a reference solution, a Docker environment and a deterministic Python grader, and is tested for reward hacking before delivery. Eleven expert tasks accepted in the Handshake AI Fellowship since September 2026, after multi-stage review. Available 20 or more hours a week, with at least 4 hours of daily overlap with US Pacific time. Tasks for clients are confidential; the two benchmarks below are open.
 
 ## Open benchmarks
 
 - [AEROTRACE](https://github.com/Dineshnae/aerotrace-engineering-agent-evals): 28 synthetic structural reviews, two for each of 14 traps, strict grader with eight gates, 183 of 183 planted errors of nine kinds caught. In 168 graded trials of two OpenAI models on 6 November 2026 every decision was right; grading the whole answer still found two wrong numbers. Scores this close to the ceiling rank no models, and all cases are public. [How it was made](https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/docs/MODEL_CARD.md)
-- [AEROTRACE site](https://aerotrace-engineering-agent-evals.dn2066671.chatgpt.site)
+- [AEROTRACE site](https://dineshnae.github.io/aerotrace-engineering-agent-evals/)
 - [M6 Lab](https://github.com/Dineshnae/m6-lab): CFD of the ONERA M6 wing (85 solver runs, 30 published wind-tunnel tests from AGARD AR-138, RMS error in pressure coefficient 0.064 in the standard test, against 0.063 to 0.065 for NASA's codes on their finest grids) and two graded agent tasks in Harbor format on a new wing made for them. Four Claude models, one trial each per task: 6 of 8 solved, 4 of 8 before the limits of one task were corrected in the open. 38 of 42 kinds of wrong answers and shortcuts are stopped. Briefs, graders and a practice set are public; real inputs, references and submissions are private, evaluators get the reference solutions on request. [How it was made](https://github.com/Dineshnae/m6-lab#how-it-was-made)
 - [M6 Lab web app](https://dineshnae.github.io/m6-lab/): the wing in 3D and every result.
 
